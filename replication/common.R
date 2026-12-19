@@ -96,7 +96,7 @@ grid_repartition <- function(Sfull, dates, T) {
     # A halfway tie is rounded towards the earlier date.
     u <- step * ceiling(dates[j] / step - 0.5)
     a <- u - L / 2
-    c <- u + L
+    c <- u + L / 2
     if (a < 0 || c > T) next
     # L >= 8 and L is even, so the centre is always admissible.
     ks <- central(a, c, 1/12)
