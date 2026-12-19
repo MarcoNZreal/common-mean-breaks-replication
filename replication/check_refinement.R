@@ -20,6 +20,11 @@ stopifnot(length(fits) == 1L, fits[1] == 1L, repartition(sf, fits, tt) == 1L)
 ## On a flat criterion the leftmost split reveals how a centre tie was broken.
 ## At date 17, step 2 gives centre 16, window (8,24], first admissible date 10.
 stopifnot(grid_repartition(cumfull(0 * panel), 17L, tt) == 10L)
+## The window has length L: with a preliminary date at 17 it is (8,24], so a step at 28 lies
+## outside it and the criterion stays flat, returning the first admissible date.
+far_step <- 0 * panel
+far_step[29:tt, ] <- 100
+stopifnot(grid_repartition(cumfull(far_step), 17L, tt) == 10L)
 ## Paired differences ignore shifts at even dates. Only one coordinate
 ## of the pair (17,18) changes when a single series jumps at date 17.
 pdiffs <- function(y) y[seq(2, tt, 2), , drop = FALSE] - y[seq(1, tt, 2), , drop = FALSE]
@@ -30,3 +35,4 @@ stopifnot(identical(pdiffs(panel), pdiffs(base_panel)),
           sig_hat(panel) == sig_hat(base_panel),
           isTRUE(all.equal(sig_hat(3 * panel), 3 * sig_hat(panel))))
 cat("Refinement and paired-difference checks passed.\n")
+
