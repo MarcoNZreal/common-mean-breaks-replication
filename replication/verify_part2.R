@@ -1,4 +1,4 @@
-## Numerical checks behind the results marked [P] (Supplement S1-S2). Writes verify_*.csv.
+## Numerical checks of the divergence bounds and repartition geometry. Writes verify_*.csv.
 source("common.R"); set.seed(202)
 ## Gauss-Hermite nodes (probabilists') by Golub-Welsch
 gh <- function(k) { J <- matrix(0, k, k); off <- sqrt(1:(k - 1)); J[cbind(1:(k - 1), 2:k)] <- off; J[cbind(2:k, 1:(k - 1))] <- off
@@ -20,7 +20,7 @@ for (T in c(40, 200, 1000)) for (b in ceiling(0.1 * T):(T / 2 - 1)) { g <- gc(T,
   fro <- sum(g^2)^2 + sum(h^2)^2 - 2 * sum(g * h)^2
   for (a in exp(seq(log(1e-3), log(3), length.out = 25))) { B <- a^4 / 4 * fro; if (B > 0) { worst <- max(worst, Dexact(a, g, h) / B); ncase <- ncase + 1 } } }
 cat("quadrature cases:", ncase, " max ratio:", worst, "\n")
-## Frobenius bound (25)/(22): ||g_b g_b' - g_{b+h} g_{b+h}'||_F^2 / (T h)
+## Frobenius norm ratio (see (22) for the symmetric case): ||g_b g_b' - g_{b+h} g_{b+h}'||_F^2 / (T h)
 wf <- 0
 for (T in c(100, 400, 1600)) for (b in ceiling(0.1 * T):floor(0.9 * T)) for (hh in c(1, 2, 5, 10, 30)) { if (b + hh > 0.9 * T) next
   g <- gc(T, b); h <- gc(T, b + hh); wf <- max(wf, (sum(g^2)^2 + sum(h^2)^2 - 2 * sum(g * h)^2) / (T * hh)) }
@@ -38,7 +38,7 @@ for (it in 1:200000) {
 }
 cat("repartition intervals:", nint, "failures:", bad, "min side/d:", ws, "min side/|I|:", wr, "\n")
 write_csv(data.frame(quad_cases = ncase, quad_max = worst, frob_max = wf, rep_intervals = nint, rep_failures = bad, rep_min_side_d = ws, rep_min_side_len = wr), "verify_misc.csv")
-## V6 unequal-norm mixture divergence (Supplement S2)
+## V6 exploratory check of unequal-norm mixture divergence
 v6 <- NULL; Tm <- 12
 for (c0 in c(0.05, 0.2)) { a <- sqrt(c0 / Tm)
   for (pr in list(c(5, 6), c(4, 7), c(3, 9))) { g <- gc(Tm, pr[1]); h <- gc(Tm, pr[2]); M <- 400000

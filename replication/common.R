@@ -29,7 +29,7 @@ central <- function(a, c, lam) {
   n <- c - a; lo <- a + max(1, ceiling(lam * n)); hi <- c - max(1, ceiling(lam * n))
   if (hi >= lo) lo:hi else a + n %/% 2
 }
-## seeded family (26): dyadic lengths, shift L/8, plus a right-aligned interval per scale
+## seeded family (28): dyadic lengths, shift L/8, plus a right-aligned interval per scale
 seeded_family <- function(T) {
   A <- integer(0); C <- integer(0); L <- 4
   while (L <= T) {
@@ -73,15 +73,38 @@ bs <- function(Sfull, T, tau, lam, N) {
 }
 ## repartition on symmetric intervals (Theorem 4.3), splits in the central half
 repartition <- function(Sfull, dates, T) {
+  dates <- sort(dates)
   ext <- c(0, dates, T); out <- integer(length(dates))
   for (j in seq_along(dates)) {
     dj <- min(ext[j + 1] - ext[j], ext[j + 2] - ext[j + 1]); h <- dj %/% 2
+    if (h == 0L) { out[j] <- dates[j]; next }
     a <- max(0, ext[j + 1] - h); c <- min(T, ext[j + 1] + h); ks <- central(a, c, 0.25)
     out[j] <- ks[which.max(vint(Sfull, a, c, ks))]
   }
   out
 }
-## robust variance estimate (32) from non-overlapping first differences
+## Optional grid refinement from Section 4.1. Study 3 uses repartition() above.
+grid_repartition <- function(Sfull, dates, T) {
+  dates <- sort(dates)
+  ext <- c(0, dates, T)
+  out <- dates
+  for (j in seq_along(dates)) {
+    dj <- min(ext[j + 1] - ext[j], ext[j + 2] - ext[j + 1])
+    if (dj < 8) next
+    L <- 2^floor(log2(dj))
+    step <- L / 8
+    # A halfway tie is rounded towards the earlier date.
+    u <- step * ceiling(dates[j] / step - 0.5)
+    a <- u - L / 2
+    c <- u + L
+    if (a < 0 || c > T) next
+    # L >= 8 and L is even, so the centre is always admissible.
+    ks <- central(a, c, 1/12)
+    out[j] <- ks[which.max(vint(Sfull, a, c, ks))]
+  }
+  out
+}
+## robust scale estimate (34) from non-overlapping first differences
 sig_hat <- function(Y) {
   T <- nrow(Y); R <- T %/% 2; D <- Y[2 * (1:R), , drop = FALSE] - Y[2 * (1:R) - 1, , drop = FALSE]
   median(abs(D)) / (sqrt(2) * qnorm(0.75))

@@ -1,4 +1,4 @@
-## Numerical checks behind the results marked [P] (Supplement S1-S2). Writes verify_*.csv.
+## Numerical checks of the criterion, noise process, detection, covering and variance estimation. Writes verify_*.csv.
 source("common.R"); set.seed(201)
 ## V1 exact interval criterion and margin (Lemma 2.1)
 v1 <- NULL

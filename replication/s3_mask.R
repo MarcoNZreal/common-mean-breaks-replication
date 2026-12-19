@@ -26,10 +26,10 @@ for (Delta in grid) {
   for (r in 1:R) {
     Y <- matrix(rnorm(T * N), T); Y[151:190, ] <- Y[151:190, ] + sqrt(Delta / N); f <- run(Y)
     for (m in colnames(succ)) { succ[r, m] <- ok(f[[m]]); ndates[r, m] <- length(f[[m]]) }
-    if (ok(f$inter)) { rp <- repartition(f$Sf, f$inter, T); before <- c(before, abs(f$inter - truth)); after <- c(after, abs(rp - truth)) }
+    if (ok(f$inter)) { rp <- repartition(f$Sf, f$inter, T); before <- c(before, mean(abs(f$inter - truth))); after <- c(after, mean(abs(rp - truth))) }
   }
   out <- rbind(out, data.frame(design = "pulse", Delta = Delta, R = R, t(colMeans(succ)), setNames(as.data.frame(t(colMeans(ndates))), paste0("dates_", colnames(succ))),
-    mae_before = mean(before), mae_before_se = sd(before) / sqrt(length(before)), mae_after = mean(after), mae_after_se = sd(after) / sqrt(length(after)), n_scored = length(before)))
+    mae_before = mean(before), mae_before_se = sd(before) / sqrt(length(before)), mae_after = mean(after), mae_after_se = sd(after) / sqrt(length(after)), paired_change = mean(after-before), paired_se = sd(after-before)/sqrt(length(before)), n_success = length(before)))
   cat(sprintf("Delta=%g: %s\n", Delta, paste(names(colMeans(succ)), round(colMeans(succ), 3), collapse = " ")))
 }
 if (part == 3) {

@@ -40,6 +40,13 @@ study <- function(tag, N, s, n, bs, grid, R) {
       ep_true = mean(nsel[, 1]), ep_sel = mean(nsel[, 2]), pa_true = mean(nsel[, 3]), pa_sel = mean(nsel[, 4]))
     for (m in meth) { row[[paste0(m, "_mae")]] <- mean(abs(e[, m])); row[[paste0(m, "_se")]] <- sd(abs(e[, m])) / sqrt(R)
                       row[[paste0(m, "_exact")]] <- mean(e[, m] == 0) }
+    for (method in c("endpoint", "parity")) {
+      counts <- if (method == "endpoint") nsel[, 2] else nsel[, 4]
+      selected <- counts > 0
+      row[[paste0(method, "_empty")]] <- sum(!selected)
+      row[[paste0(method, "_conditional_mae")]] <-
+        if (any(selected)) mean(abs(e[selected, method])) else NA_real_
+    }
     out <- rbind(out, row)
     cat(sprintf("%s Delta=%g  MAE: %s | exact: %s\n", tag, Delta, paste(meth, round(colMeans(abs(e)), 2), collapse = " "), paste(round(colMeans(e == 0), 2), collapse = " ")))
   }

@@ -1,0 +1,7 @@
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+/replication/parts/
+/tab_*.tex
+/verify/
