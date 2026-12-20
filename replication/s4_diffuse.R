@@ -1,4 +1,4 @@
-# Diffuse sparse design for the supplement. Run from the replication directory.
+# Diffuse sparse design for Appendix C. Run from the replication directory.
 source("common.R")
 set.seed(20261204)
 n <- 600L

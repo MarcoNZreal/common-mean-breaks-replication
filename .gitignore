@@ -5,3 +5,8 @@
 /replication/parts/
 /tab_*.tex
 /verify/
+
+*.so
+*.o
+*.dll
+*.dylib

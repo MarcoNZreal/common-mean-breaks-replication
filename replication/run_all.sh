@@ -14,7 +14,7 @@ Rscript s4_sparse.R combine
 Rscript s4_diffuse.R
 for g in 0.5 1 2 4 6 8; do Rscript s6_exact.R oracle-exponent $g; Rscript s6_exact.R direction-exponent $g; done   # exact recovery
 Rscript s6_exact.R combine
-Rscript s5_local.R           # local versus global spacing for seeded NOT (Supplement S1)
+Rscript s5_local.R           # local versus global spacing for seeded NOT (Appendix C)
 Rscript verify_part1.R       # Additional checks (V1-V5)
 Rscript verify_part2.R       # Additional checks (quadrature, Frobenius, repartition, unequal norms)
 Rscript make_tables.R        # writes ../tab_*.tex and ../verify/tab_*.tex

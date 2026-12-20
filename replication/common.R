@@ -83,7 +83,7 @@ repartition <- function(Sfull, dates, T) {
   }
   out
 }
-## Optional grid refinement from Section 4.1. Study 3 uses repartition() above.
+## Optional grid refinement from Section 6.1. Study 3 uses repartition() above.
 grid_repartition <- function(Sfull, dates, T) {
   dates <- sort(dates)
   ext <- c(0, dates, T)
@@ -104,7 +104,7 @@ grid_repartition <- function(Sfull, dates, T) {
   }
   out
 }
-## robust scale estimate (34) from non-overlapping first differences
+## robust scale estimate (37) from non-overlapping first differences
 sig_hat <- function(Y) {
   T <- nrow(Y); R <- T %/% 2; D <- Y[2 * (1:R), , drop = FALSE] - Y[2 * (1:R) - 1, , drop = FALSE]
   median(abs(D)) / (sqrt(2) * qnorm(0.75))

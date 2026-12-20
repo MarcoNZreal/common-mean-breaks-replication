@@ -1,9 +1,9 @@
 dir.create("../verify", showWarnings = FALSE)   # supplement tables are written to ../verify/
-## Builds the paper and supplement tables in ../ and ../verify/ from the CSV results.
+## Builds the tables for pooling, screening and segmentation in ../ and ../verify/ from the CSV results.
 fmt <- function(m, s) if (m >= 10) sprintf("%.1f (%.1f)", m, s) else sprintf("%.2f (%.2f)", m, s)
 f1 <- function(x) if (x >= 10) sprintf("%.1f", x) else sprintf("%.2f", x)
 w <- function(lines, f) writeLines(lines, f)
-## Table 1: two scales
+## Table 3: two scales
 r <- read.csv("s1_rate.csv"); use <- r$pooled_mean < 40; cf <- coef(lm(pooled_mean ~ 0 + r_or + r_dir, data = r[use, ]))
 r2 <- summary(lm(pooled_mean ~ 0 + r_or + r_dir, data = r[use, ]))$r.squared
 oc <- sum(r$r_or * r$oracle_mean) / sum(r$r_or^2)
@@ -13,17 +13,17 @@ for (i in seq_len(nrow(r))) { x <- r[i, ]; fit <- min(cf[1] * x$r_or + cf[2] * x
     fmt(x$oracle_mean, x$oracle_se), fmt(x$pooled_mean, x$pooled_se), if (x$pooled_mean >= 40) "$^\\ast$" else "", fit)) }
 w(c(L, "\\bottomrule\\end{tabular}"), "../tab_rate.tex")
 w(sprintf("c1=%.2f c2=%.2f R2=%.4f oracle_c=%.2f nfit=%d", cf[1], cf[2], r2, oc, sum(use)), "rate_fit.txt")
-## Table S1: d scaling
+## Table 6: d scaling
 d <- read.csv("s1c_dscale.csv")
 L <- c("\\begin{tabular}{rrrrrrr}\\toprule", "$d$ & $R$ & $r_{\\rm dir}$ & $q$ & oracle & pooled & prediction \\\\ \\midrule")
 for (i in seq_len(nrow(d))) { x <- d[i, ]; L <- c(L, sprintf("%d & %d & %g & %g & %s & %s & %.1f \\\\", x$d, x$R, x$r_dir, x$q, fmt(x$oracle_mean, x$oracle_se), fmt(x$pooled_mean, x$pooled_se), x$predicted)) }
 w(c(L, "\\bottomrule\\end{tabular}"), "../tab_dscale.tex")
-## Table S5: detection
+## Table 10: detection
 p <- read.csv("s2_detect.csv"); Ns <- sort(unique(p$N)); rh <- sort(unique(p$rho))
 L <- c("\\begin{tabular}{rrrr}\\toprule", paste0("$\\rho=\\Delta d/(\\sigma^2\\sqrt N)$ & ", paste(sprintf("$N=%d$", Ns), collapse = " & "), " \\\\ \\midrule"))
 for (x in rh) L <- c(L, paste0(sprintf("%g & ", x), paste(sprintf("%.2f", sapply(Ns, function(n) p$power[p$N == n & p$rho == x])), collapse = " & "), " \\\\"))
 w(c(L, "\\bottomrule\\end{tabular}"), "../tab_detect.tex")
-## Table 3: masking. Table S7: repartition
+## Table 5: masking. Table 12: repartition
 m <- read.csv("s3_mask.csv"); nl <- read.csv("s3_null.csv")
 L <- c("\\begin{tabular}{rccccc}\\toprule", " & \\multicolumn{2}{c}{binary segmentation} & \\multicolumn{3}{c}{seeded NOT} \\\\ \\cmidrule(lr){2-3}\\cmidrule(lr){4-6}",
        "$\\Delta$ per jump & $\\lambda=0.05$ & $\\lambda=1/4$ & basic rule & analysed rule & analysed, $\\widehat\\sigma$ \\\\ \\midrule")
@@ -33,10 +33,10 @@ w(c(L, "\\bottomrule\\end{tabular}"), "../tab_mask.tex")
 L <- c("\\begin{tabular}{rrccc}\\toprule", "$\\Delta$ per jump & successful panels & before & after & after minus before \\\\ \\midrule")
 for (i in seq_len(nrow(m))) { x <- m[i, ]; L <- c(L, sprintf("%g & %d & %.2f (%.2f) & %.2f (%.2f) & %.2f (%.2f) \\\\", x$Delta, x$n_success, x$mae_before, x$mae_before_se, x$mae_after, x$mae_after_se, x$paired_change, x$paired_se)) }
 w(c(L, "\\bottomrule\\end{tabular}"), "../tab_repart.tex")
-## Table S2: sparse (endpoint-block versus parity split), trimming 0.25, off-centre breaks of both parities
+## Table 7: sparse (endpoint-block versus parity split), trimming 0.25, off-centre breaks of both parities
 sp <- rbind(read.csv("s4_sparse_A.csv"), read.csv("s4_sparse_B.csv"))
 g2 <- function(x) sprintf("%.2f", x)
-L <- c("{\\setlength{\\tabcolsep}{3.5pt}\\begin{tabular}{crrccccccccc}\\toprule",
+L <- c("{\\setlength{\\tabcolsep}{2.1pt}\\begin{tabular}{crrccccccccc}\\toprule",
        " & & & & \\multicolumn{5}{c}{mean absolute error} & \\multicolumn{3}{c}{exact recovery} \\\\ \\cmidrule(lr){5-9}\\cmidrule(lr){10-12}",
        "Design & $\\Delta$ & $\\Delta d/(s\\sigma^2)$ & selected & oracle & known $S$ & endpoint & parity & dense & endpoint & parity & dense \\\\ \\midrule")
 for (i in seq_len(nrow(sp))) { x <- sp[i, ]
@@ -58,7 +58,7 @@ for (i in seq_len(nrow(sp))) {
                     x$parity_empty, x$R, conditional_error(x$parity_conditional_mae)))
 }
 w(c(L, "\\bottomrule\\end{tabular}"), "../tab_screening.tex")
-## Table 2: exact recovery (Study 6)
+## Table 4: exact recovery (Study 6)
 ex <- read.csv("s6_exact.csv"); o <- ex[ex$design == "oracle-exponent", ]; dd <- ex[ex$design == "direction-exponent", ]
 for (design in unique(ex$design)) {
   fit <- lm(log(miss) ~ gamma, data = ex[ex$design == design, ])
@@ -71,7 +71,7 @@ L <- c("\\begin{tabular}{rcccc}\\toprule",
 for (i in seq_len(nrow(o))) L <- c(L, sprintf("%g & %s & %.1f & %s & %s \\\\", o$gamma[i], ci(o$miss[i], o$lo[i], o$hi[i]), dd$Delta[i],
     ci(dd$miss[i], dd$lo[i], dd$hi[i]), ci(dd$miss_oracle[i], dd$lo_or[i], dd$hi_or[i])))
 w(c(L, "\\bottomrule\\end{tabular}"), "../tab_exact.tex")
-## supplement tables
+## appendix tables
 v1 <- read.csv("verify_v1.csv"); sci <- function(x) { e <- floor(log10(x)); sprintf("$%.1f\\times10^{%d}$", x / 10^e, e) }
 L <- c("\\begin{tabular}{rrccc}\\toprule", "$n$ & max.\\ relative error of formula & \\multicolumn{3}{c}{min.\\ of $\\{V_I(b)-V_I(k)\\}/(\\lambda\\Delta|k-b|)$} \\\\ \\cmidrule(l){3-5}",
        " & (all $b,k$) & $\\lambda=0.05$ & $\\lambda=0.1$ & $\\lambda=0.25$ \\\\ \\midrule")
@@ -100,7 +100,7 @@ L <- c("\\begin{tabular}{rrrr}\\toprule", "$N$ & $N\\sigma^2$ & null mean of $\\
 for (n in Ns) { x <- p[p$N == n, ][1, ]; L <- c(L, sprintf("%d & %d & %.1f & %.1f \\\\", n, n, x$null_mean, x$crit)) }
 w(c(L, "\\bottomrule\\end{tabular}"), "../verify/tab_s2crit.tex")
 cat(readLines("rate_fit.txt"), "\n")
-## Table S3: local versus global spacing (Study 5)
+## Table 8: local versus global spacing (Study 5)
 lc <- read.csv("s5_local.csv"); iso <- lc[lc$layout == "isolated", ]; cro <- lc[lc$layout == "crowded", ]
 L <- c("\\begin{tabular}{rcccc}\\toprule",
        " & \\multicolumn{2}{c}{isolated, $d_w=300$} & \\multicolumn{2}{c}{crowded, $d_w=150$} \\\\ \\cmidrule(lr){2-3}\\cmidrule(lr){4-5}",

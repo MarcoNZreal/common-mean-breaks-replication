@@ -1,5 +1,5 @@
-Simulation code for "Common Mean Breaks in Panels: Non-asymptotic Localization, Exact Recovery and the Cost of an
-Unknown Sparse Support". Base R only; no packages are needed.
+Pooling, screening and segmentation in the EJS manuscript. These studies use base R only.
+
 
 Run these commands from the replication directory. See ../README.md for the table map and safe validation procedure.
     Rscript make_tables.R       # rebuild the tables from the CSV files
@@ -25,26 +25,17 @@ calculating Monte Carlo standard errors, including the paired after-minus-before
 difference. Its seeds and definitions of successful recovery are unchanged.
 
 The sparse study also records empty-selection counts and mean absolute errors
-conditional on a nonempty screen for Table S2. Counts are out of all panels;
+conditional on a nonempty screen for Table 7. Counts are out of all panels;
 conditional errors are omitted when the subset is empty.
 
 In common.R, repartition() sorts the input dates and retains a date if the
 symmetric window has zero half-width. The optional grid_repartition()
-implements the grid rule described in Section 4.1. Both take the output of
+implements the grid rule described in Section 6.1. Both take the output of
 cumfull(Y), a vector of preliminary dates and T. Study 3 continues to use
 the symmetric rule. Its successful panels never invoke the fallback.
 The short refinement check does not modify simulation output.
 
-grid_repartition() uses the window (u - L/2, u + L/2] of Section 4.1. An earlier version
-set the right end to u + L; no table or reported number used that function.
-check_refinement.R now includes a test that the window has length L.
-The sparse study also records empty-selection counts and mean absolute errors
-conditional on a nonempty screen for Table S2. Counts are out of all panels;
-conditional errors are omitted when the subset is empty.
-
-In common.R, repartition() sorts the input dates and retains a date if the
-symmetric window has zero half-width. The optional grid_repartition()
-implements the grid rule described in Section 4.1. Both take the output of
-cumfull(Y), a vector of preliminary dates and T. Study 3 continues to use
-the symmetric rule. Its successful panels never invoke the fallback.
-The short refinement check does not modify simulation output.
+The grid window in Section 6.1 is (u - L/2, u + L/2]. An earlier version
+used u + L as its right endpoint. This did not affect the reported results,
+which use symmetric repartition. The test in check_refinement.R checks that
+a shift beyond the grid window cannot change the selected date.
