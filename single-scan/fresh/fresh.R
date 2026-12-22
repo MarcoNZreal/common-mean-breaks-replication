@@ -1,0 +1,36 @@
+source("../soft_scan.R")
+dirWS=Sys.getenv("WS_DIR","InspectChangepoint-master")
+if(dir.exists(dirWS)){
+ for(f in list.files(file.path(dirWS,"R"),full.names=TRUE))source(f)
+}else{
+ library(InspectChangepoint)
+ stopifnot(as.character(packageVersion("InspectChangepoint"))=="1.2")
+}
+dyn.load(paste0("./scores",.Platform$dynlib.ext))
+RNGkind("Mersenne-Twister","Inversion","Rejection")
+N=512L;TT=128L;w=3/16;dates=32:96
+grid=rbind(expand.grid(s=c(4,16,64),r=c(.25,.5,1,2,4),profile=c("E","G"),stringsAsFactors=FALSE),expand.grid(s=c(4,16,64),r=c(2,4),profile="U",stringsAsFactors=FALSE))
+estimate=function(X,U,sig){
+ v=locate.change(X/sig)$vector.proj
+ ws=dates[which.max(abs(crossprod(v,U)))]
+ ll=.C("evidence",as.double(U/sig),as.integer(c(N,length(dates),ceiling(log2(N)))),out=double(length(dates)))$out
+ a=soft_scan(t(X),sig,.25,TRUE)
+ c(ws=ws,ref=dates[which.max(ll)],soft=a$date,j=a$threshold)
+}
+run=function(i){
+ set.seed(23081000+i)
+ d=grid[(i-1)%%nrow(grid)+1,];s=d$s;r=d$r
+ b=sample(dates,1)
+ e=switch(d$profile,E=rep(r,s),U=c(r*s-.9*(s-1),rep(.9,s-1)),G={h=rnorm(s)^2;r*h/mean(h)})
+ theta=numeric(N);theta[sample.int(N,s)]=sample(c(-1,1),s,TRUE)*sqrt(2*log(N/s)*e/(TT*w))
+ X=matrix(rnorm(N*TT),N)+tcrossprod(theta,as.numeric(1:TT>b))
+ sig=sqrt(mean((X[,2:TT]-X[,1:(TT-1)])^2)/2)
+ U=cusum.transform(X)[,dates]
+ plug=estimate(X,U,sig)
+ data.frame(i=i,b=b,d,sig=sig,pool=dates[which.max(colSums(U^2))],oracle=dates[which.max(abs(crossprod(theta,U)))],
+   t(estimate(X,U,1)),t(setNames(plug,paste0(names(plug),"E"))))
+}
+cores=if(.Platform$OS.type=="windows")1L else as.integer(Sys.getenv("CORES","5"))
+out=parallel::mclapply(1:(120*nrow(grid)),run,mc.cores=cores,mc.set.seed=FALSE)
+stopifnot(all(vapply(out,is.data.frame,TRUE)))
+write.csv(do.call(rbind,out),"fresh.csv",row.names=FALSE)
